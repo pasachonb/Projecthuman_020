@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เปรียบเทียบอวัยวะ | Human Anatomy 3D</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Kanit',sans-serif;background:#f2f8ff;color:#203650}
+header{background:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;box-shadow:0 4px 20px #1e5a9610;position:sticky;top:0;z-index:10}
+.logo{font-size:22px;font-weight:700;color:#1676c8}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#52677d;font-size:14px}
+nav a:hover,nav a.active{color:#1685df}
+.hero{padding:55px 20px 40px;text-align:center;background:linear-gradient(135deg,#e2f3ff,#f8fbff)}
+.hero small{color:#1685df;letter-spacing:2px}
+.hero h1{font-size:clamp(27px,4vw,40px);color:#174d7e;margin:12px 0}
+.hero p{color:#70869c;font-size:14px}
+.container{width:92%;max-width:1200px;margin:35px auto 70px}
+.compare-grid{display:grid;grid-template-columns:1fr 55px 1fr;gap:18px;align-items:center}
+.organ-card{background:white;border-radius:24px;padding:22px;box-shadow:0 12px 35px #2c68a015;border:1px solid #e5f1fb;min-width:0}
+.card-top{display:flex;justify-content:space-between;margin-bottom:15px;align-items:center}
+.card-top span{font-size:13px;color:#7a91a8}
+.number{background:#e5f4ff;color:#1685df;padding:5px 13px;border-radius:30px;font-size:12px}
+select{width:100%;padding:13px;border:1px solid #d9eafa;border-radius:12px;font-family:inherit;font-size:15px;color:#245477;background:#f7fbff;cursor:pointer;outline:none}
+select:focus{border-color:#4ba7ed}
+.viewer{height:310px;width:100%;margin-top:17px;border-radius:18px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 40%,#d9efff,#f4f9ff 75%)}
+.viewer canvas{width:100%;height:100%;display:block;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.viewer-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#ffffffdf;padding:5px 13px;border-radius:20px;color:#5e829f;font-size:11px;pointer-events:none;white-space:nowrap;z-index:2}
+.organ-name{text-align:center;color:#176eae;font-size:23px;margin:17px 0 5px}
+.organ-system{text-align:center;color:#8ba0b3;font-size:13px}
+.info-box{background:#f5faff;border-radius:15px;padding:15px;margin-top:15px}
+.info-box h3{color:#267bb7;font-size:14px;margin-bottom:6px}
+.info-box p{font-size:13px;color:#647d94;line-height:1.8}
+.vs{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#168ce4,#67c5f5);color:white;display:flex;justify-content:center;align-items:center;font-weight:700;box-shadow:0 7px 20px #9ccdf0}
+.compare-result{margin-top:30px;background:white;border-radius:23px;padding:27px;box-shadow:0 10px 30px #2c68a010}
+.result-title{font-size:21px;color:#176eae;margin-bottom:18px}
+.result-row{display:grid;grid-template-columns:150px 1fr 1fr;gap:15px;padding:15px 10px;border-bottom:1px solid #edf3f9;font-size:14px;line-height:1.8}
+.result-row strong{color:#317eaf}
+.result-row div{color:#637d94}
+.similarity{margin-top:25px;background:linear-gradient(120deg,#e9f6ff,#f3f8ff);padding:22px;border-radius:18px}
+.similarity h3{color:#1676c8;margin-bottom:8px}
+.similarity p{color:#627d95;font-size:14px;line-height:1.8}
+footer{background:#174d7e;color:white;text-align:center;padding:25px;font-size:13px}
+@media(max-width:800px){
+header{justify-content:center}
+nav{justify-content:center;gap:13px}
+.compare-grid{grid-template-columns:1fr}
+.vs{margin:auto}
+.result-row{grid-template-columns:1fr;gap:4px}
+.viewer{height:270px}
+}
+</style>
+</head>
+
+<body>
+<header>
+    <div class="logo">Human Anatomy 3D</div>
+   <nav>
+            <a href="index.html">หน้าหลัก</a>
+            <a href="anatomy.html">แบบจำลองร่างกายมนุษย์ 3 มิติ</a>
+            <a href="knowledge.html">ความรู้เกี่ยวกับร่างกาย</a>
+            <a href="compare.html">เปรียบเทียบอวัยวะ</a>
+            <a href="vocabulary.html">โรคในร่างกาย</a>
+        </nav>
+</header>
+
+<section class="hero">
+    <small>INTERACTIVE LEARNING</small>
+    <h1>เปรียบเทียบอวัยวะในร่างกายมนุษย์</h1>
+    <p>เลือกอวัยวะเพื่อศึกษาและเปรียบเทียบรูปร่าง หน้าที่ และความแตกต่างผ่านโมเดล 3 มิติ</p>
+</section>
+
+<main class="container">
+<div class="compare-grid">
+
+<section class="organ-card">
+    <div class="card-top">
+        <span>เลือกอวัยวะที่ 1</span>
+        <div class="number">ORGAN 01</div>
+    </div>
+
+    <select id="organ1">
+        <option value="brain">สมอง</option>
+        <option value="heart" selected>หัวใจ</option>
+        <option value="lungs">ปอด</option>
+        <option value="liver">ตับ</option>
+        <option value="stomach">กระเพาะอาหาร</option>
+        <option value="kidney">ไต</option>
+        <option value="pancreas">ตับอ่อน</option>
+        <option value="spleen">ม้าม</option>
+        <option value="small">ลำไส้เล็ก</option>
+        <option value="large">ลำไส้ใหญ่</option>
+        <option value="bladder">กระเพาะปัสสาวะ</option>
+    </select>
+
+    <div class="viewer" id="viewer1">
+        <div class="viewer-label">ลากเพื่อหมุน • เลื่อนเพื่อซูม</div>
+    </div>
+    <h2 class="organ-name" id="name1"></h2>
+    <p class="organ-system" id="system1"></p>
+
+    <div class="info-box">
+        <h3>ตำแหน่งที่อยู่</h3>
+        <p id="location1"></p>
+    </div>
+    <div class="info-box">
+        <h3>หน้าที่</h3>
+        <p id="function1"></p>
+    </div>
+</section>
+
+<div class="vs">VS</div>
+
+<section class="organ-card">
+    <div class="card-top">
+        <span>เลือกอวัยวะที่ 2</span>
+        <div class="number">ORGAN 02</div>
+    </div>
+
+    <select id="organ2">
+        <option value="brain">สมอง</option>
+        <option value="heart">หัวใจ</option>
+        <option value="lungs" selected>ปอด</option>
+        <option value="liver">ตับ</option>
+        <option value="stomach">กระเพาะอาหาร</option>
+        <option value="kidney">ไต</option>
+        <option value="pancreas">ตับอ่อน</option>
+        <option value="spleen">ม้าม</option>
+        <option value="small">ลำไส้เล็ก</option>
+        <option value="large">ลำไส้ใหญ่</option>
+        <option value="bladder">กระเพาะปัสสาวะ</option>
+    </select>
+
+    <div class="viewer" id="viewer2">
+        <div class="viewer-label">ลากเพื่อหมุน • เลื่อนเพื่อซูม</div>
+    </div>
+    <h2 class="organ-name" id="name2"></h2>
+    <p class="organ-system" id="system2"></p>
+
+    <div class="info-box">
+        <h3>ตำแหน่งที่อยู่</h3>
+        <p id="location2"></p>
+    </div>
+    <div class="info-box">
+        <h3>หน้าที่</h3>
+        <p id="function2"></p>
+    </div>
+</section>
+</div>
+
+<section class="compare-result">
+    <h2 class="result-title">ผลการเปรียบเทียบ</h2>
+    <div class="result-row">
+        <strong>ระบบร่างกาย</strong>
+        <div id="resultSystem1"></div>
+        <div id="resultSystem2"></div>
+    </div>
+    <div class="result-row">
+        <strong>รูปร่างและลักษณะ</strong>
+        <div id="resultShape1"></div>
+        <div id="resultShape2"></div>
+    </div>
+    <div class="result-row">
+        <strong>หน้าที่สำคัญ</strong>
+        <div id="resultFunction1"></div>
+        <div id="resultFunction2"></div>
+    </div>
+    <div class="similarity">
+        <h3>สิ่งที่เหมือนและแตกต่าง</h3>
+        <p id="similarityText"></p>
+    </div>
+</section>
+</main>
+
+
+<footer>Human Anatomy 3D | สื่อการเรียนรู้กายวิภาคศาสตร์</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const organs = {
+brain:{
+name:'สมอง',system:'ระบบประสาท',
+location:'อยู่ภายในกะโหลกศีรษะ',
+function:'ควบคุมการทำงานของร่างกาย ความคิด ความจำ และการเคลื่อนไหว',
+shape:'มีสองซีกและมีรอยหยักบนผิวสมอง',
+type:'brain',color:0xe6a0b5
+},
+heart:{
+name:'หัวใจ',system:'ระบบไหลเวียนโลหิต',
+location:'อยู่บริเวณทรวงอกค่อนไปทางซ้าย',
+function:'สูบฉีดเลือดไปเลี้ยงส่วนต่าง ๆ ของร่างกาย',
+shape:'เป็นกล้ามเนื้อ มีหลอดเลือดใหญ่ต่ออยู่ด้านบน',
+type:'heart',color:0xc92e49
+},
+lungs:{
+name:'ปอด',system:'ระบบหายใจ',
+location:'อยู่ภายในทรวงอกทั้งสองข้าง',
+function:'แลกเปลี่ยนก๊าซออกซิเจนและคาร์บอนไดออกไซด์',
+shape:'มีปอดซ้ายและขวาพร้อมหลอดลมตรงกลาง',
+type:'lungs',color:0xe99aa8
+},
+liver:{
+name:'ตับ',system:'ระบบย่อยอาหาร',
+location:'อยู่บริเวณช่องท้องด้านขวาบน',
+function:'สร้างน้ำดี กำจัดสารพิษ และสะสมสารอาหาร',
+shape:'เป็นก้อนขนาดใหญ่ มีสองกลีบ',
+type:'liver',color:0x854333
+},
+stomach:{
+name:'กระเพาะอาหาร',system:'ระบบย่อยอาหาร',
+location:'อยู่บริเวณช่องท้องส่วนบนค่อนไปทางซ้าย',
+function:'เก็บอาหารและย่อยอาหารด้วยน้ำย่อยและกรด',
+shape:'เป็นถุงกล้ามเนื้อโค้งคล้ายตัว J',
+type:'stomach',color:0xe9a16e
+},
+kidney:{
+name:'ไต',system:'ระบบขับถ่ายปัสสาวะ',
+location:'อยู่ด้านหลังช่องท้องบริเวณเอวทั้งสองข้าง',
+function:'กรองของเสียออกจากเลือดและสร้างปัสสาวะ',
+shape:'มีรูปร่างคล้ายเมล็ดถั่วสองข้าง',
+type:'kidney',color:0x994d58
+},
+pancreas:{
+name:'ตับอ่อน',system:'ระบบย่อยอาหารและระบบต่อมไร้ท่อ',
+location:'อยู่ด้านหลังกระเพาะอาหาร',
+function:'สร้างเอนไซม์ย่อยอาหารและฮอร์โมนควบคุมน้ำตาล',
+shape:'เป็นอวัยวะยาวและแบน',
+type:'pancreas',color:0xe5b46e
+},
+spleen:{
+name:'ม้าม',system:'ระบบน้ำเหลือง',
+location:'อยู่บริเวณช่องท้องด้านซ้ายบน',
+function:'ช่วยกรองเลือดและเกี่ยวข้องกับภูมิคุ้มกัน',
+shape:'มีลักษณะคล้ายวงรี',
+type:'spleen',color:0x875078
+},
+small:{
+name:'ลำไส้เล็ก',system:'ระบบย่อยอาหาร',
+location:'อยู่บริเวณกลางช่องท้อง',
+function:'ย่อยอาหารและดูดซึมสารอาหาร',
+shape:'เป็นท่อยาวขดไปมา',
+type:'small',color:0xe9ad79
+},
+large:{
+name:'ลำไส้ใหญ่',system:'ระบบย่อยอาหาร',
+location:'อยู่ล้อมรอบบริเวณลำไส้เล็ก',
+function:'ดูดซึมน้ำและก่อตัวเป็นอุจจาระ',
+shape:'เป็นท่อขนาดใหญ่ล้อมรอบลำไส้เล็ก',
+type:'large',color:0xb8754c
+},
+bladder:{
+name:'กระเพาะปัสสาวะ',system:'ระบบขับถ่ายปัสสาวะ',
+location:'อยู่บริเวณอุ้งเชิงกราน',
+function:'เก็บสะสมปัสสาวะก่อนขับออกจากร่างกาย',
+shape:'เป็นถุงกล้ามเนื้อคล้ายลูกโป่ง',
+type:'bladder',color:0xd59ac1
+}
+};
+
+/* เครื่องมือสร้างรูปทรง */
+function mat(color){
+return new THREE.MeshStandardMaterial({color,roughness:.7});
+}
+
+function ball(g,color,x,y,z,sx,sy,sz){
+const m=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),mat(color));
+m.position.set(x,y,z);
+m.scale.set(sx,sy,sz);
+m.castShadow=true;
+g.add(m);
+return m;
+}
+
+function tube(g,points,color,r=.07){
+const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+const m=new THREE.Mesh(new THREE.TubeGeometry(curve,60,r,12,false),mat(color));
+m.castShadow=true;
+g.add(m);
+return m;
+}
+
+function extrudeShape(g,points,color,depth=.35){
+const s=new THREE.Shape();
+s.moveTo(points[0][0],points[0][1]);
+for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);
+s.close();
+const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{
+depth,bevelEnabled:true,bevelSegments:6,bevelSize:.07,bevelThickness:.07
+}),mat(color));
+m.position.z=-depth/2;
+m.castShadow=true;
+g.add(m);
+return m;
+}
+
+/* สร้างโมเดลอวัยวะ */
+function organModel(type,color){
+const g=new THREE.Group();
+
+function blob(c,x,y,z,sx,sy,sz,style='soft'){
+const geo=new THREE.SphereGeometry(1,48,36);
+const p=geo.attributes.position;
+for(let i=0;i<p.count;i++){
+let a=p.getX(i),b=p.getY(i),d=p.getZ(i),wave=1;
+if(style==='brain')wave+=.045*Math.sin(a*18+b*11)*Math.cos(d*13+b*7);
+if(style==='lung')wave+=.035*Math.sin(b*17+a*8)+.018*Math.cos(d*15);
+if(style==='liver')wave+=.045*Math.sin(a*5+b*4)*Math.cos(d*5);
+if(style==='kidney')wave-=.23*Math.exp(-Math.pow((a-.35)/.24,2))*Math.exp(-Math.pow(b/.55,2));
+if(style==='stomach')wave+=.07*Math.sin(b*5+a*3);
+p.setXYZ(i,a*wave,b*wave,d*wave);
+}
+geo.computeVertexNormals();
+const m=new THREE.Mesh(geo,mat(c));
+m.position.set(x,y,z);
+m.scale.set(sx,sy,sz);
+m.castShadow=true;
+m.receiveShadow=true;
+g.add(m);
+return m;
+}
+
+function line(points,c,r){return tube(g,points,c,r)}
+function ring(x,y,z,r,t,c){
+const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,48),mat(c));
+m.position.set(x,y,z);
+g.add(m);
+return m;
+}
+
+/* =========================
+   สมอง: Brain
+========================= */
+if(type==='brain'){
+
+    // สมองใหญ่ แยกซีกซ้ายและขวา
+    function makeHemisphere(side){
+        const geo=new THREE.SphereGeometry(1,128,96);
+        const pos=geo.attributes.position;
+
+        for(let i=0;i<pos.count;i++){
+            const x=pos.getX(i);
+            const y=pos.getY(i);
+            const z=pos.getZ(i);
+
+            const theta=Math.atan2(y,x);
+            const fold=
+                1
+                +.035*Math.sin(theta*17+z*13+side*.5)
+                +.024*Math.sin(theta*29-z*9)
+                +.012*Math.cos(theta*41+z*19);
+
+            pos.setXYZ(i,x*fold,y*fold,z*fold);
+        }
+
+        geo.computeVertexNormals();
+
+        const hemisphere=new THREE.Mesh(
+            geo,
+            new THREE.MeshStandardMaterial({
+                color:0xc98291,
+                roughness:.88,
+                metalness:0
+            })
+        );
+
+        hemisphere.position.set(side*.34,.12,0);
+        hemisphere.scale.set(.68,.72,.52);
+        hemisphere.castShadow=true;
+        hemisphere.receiveShadow=true;
+        g.add(hemisphere);
+
+        // ร่องสมองบนผิวด้านหน้า
+        for(let row=0;row<8;row++){
+            const yBase=-.68+row*.19;
+            const points=[];
+
+            for(let j=0;j<=24;j++){
+                const t=j/24;
+                const nx=.08+t*.88;
+                const ny=yBase+.075*Math.sin(t*Math.PI*2+row*.8);
+                const inside=Math.max(.025,1-nx*nx-ny*ny);
+                const nz=Math.sqrt(inside);
+
+                points.push([
+                    side*(.34+nx*.68),
+                    .12+ny*.72,
+                    nz*.52+.012
+                ]);
+            }
+
+            line(points,0x985d6d,.009);
+        }
+    }
+
+    makeHemisphere(-1);
+    makeHemisphere(1);
+
+    // ร่องแบ่งสมองซีกซ้ายและขวา
+    line([
+        [0,.79,.02],
+        [0,.58,.30],
+        [0,.30,.46],
+        [0,.02,.51],
+        [0,-.28,.43],
+        [0,-.43,.30]
+    ],0x965b6b,.018);
+
+    // สมองน้อยด้านล่าง
+    blob(
+        0xb87586,0,-.67,-.16,
+        .39,.26,.29,'brain'
+    );
+
+    // รอยพับเล็ก ๆ ของสมองน้อย
+    for(let row=0;row<9;row++){
+        const y=-.51-row*.035;
+        const width=.30*Math.sqrt(
+            Math.max(.08,1-Math.pow((y+.67)/.28,2))
+        );
+        const points=[];
+
+        for(let j=0;j<=18;j++){
+            const t=-1+2*j/18;
+            points.push([
+                t*width,
+                y+.012*Math.sin(t*8+row*.6),
+                -.16+.285*Math.sqrt(Math.max(.06,1-t*t))+.012
+            ]);
+        }
+
+        line(points,0x8f5368,.009);
+    }
+
+    // ก้านสมอง
+    blob(0xb87586,0,-.88,-.04,.17,.20,.16);
+    blob(0xc48794,0,-1.08,-.04,.14,.22,.14);
+    blob(0xb87586,0,-1.28,-.04,.105,.18,.11);
+}
+
+/* =========================
+   หัวใจ: Heart
+========================= */
+else if(type==='heart'){
+
+    // กล้ามเนื้อหัวใจ รูปทรงไม่สมมาตรและปลายล่างเรียว
+    const heartShape=new THREE.Shape();
+    heartShape.moveTo(-.04,-1.02);
+    heartShape.bezierCurveTo(-.28,-.82,-.88,-.38,-.91,.16);
+    heartShape.bezierCurveTo(-.98,.66,-.66,.91,-.30,.78);
+    heartShape.bezierCurveTo(-.10,.72,.02,.57,.12,.54);
+    heartShape.bezierCurveTo(.38,.91,.88,.82,.91,.34);
+    heartShape.bezierCurveTo(.94,-.12,.55,-.61,-.04,-1.02);
+
+    const heartGeometry=new THREE.ExtrudeGeometry(heartShape,{
+        depth:.42,
+        bevelEnabled:true,
+        bevelSegments:8,
+        steps:2,
+        bevelSize:.065,
+        bevelThickness:.07,
+        curveSegments:48
+    });
+
+    const heartMesh=new THREE.Mesh(
+        heartGeometry,
+        new THREE.MeshStandardMaterial({
+            color:0x9f263b,
+            roughness:.78,
+            metalness:0
+        })
+    );
+
+    heartMesh.position.z=-.21;
+    heartMesh.castShadow=true;
+    heartMesh.receiveShadow=true;
+    g.add(heartMesh);
+
+    // ห้องบนของหัวใจ
+    const atriumLeft=blob(
+        0xb83b50,-.34,.48,.22,.29,.31,.16
+    );
+    atriumLeft.rotation.z=-.18;
+
+    const atriumRight=blob(
+        0xa92c43,.34,.48,.22,.29,.31,.16
+    );
+    atriumRight.rotation.z=.18;
+
+    // ผนังกั้นหัวใจและแนวกล้ามเนื้อด้านหน้า
+    line([
+        [0,.46,.39],
+        [.02,.16,.43],
+        [.07,-.16,.42],
+        [.16,-.48,.34],
+        [.20,-.78,.20]
+    ],0x681b30,.025);
+
+    // หลอดเลือดบนผิวหัวใจ
+    line([
+        [-.55,.18,.30],
+        [-.38,-.02,.39],
+        [-.25,-.25,.39],
+        [-.18,-.52,.30]
+    ],0xe66b78,.025);
+
+    line([
+        [.55,.18,.30],
+        [.39,-.02,.39],
+        [.29,-.25,.38],
+        [.35,-.51,.29]
+    ],0xe66b78,.025);
+
+    line([
+        [-.25,-.25,.39],
+        [-.04,-.32,.42],
+        [.20,-.22,.38]
+    ],0xe66b78,.018);
+
+    // หลอดเลือดแดงใหญ่ (Aorta)
+    line([
+        [-.22,.58,-.02],
+        [-.25,.88,-.02],
+        [-.20,1.17,-.02],
+        [-.06,1.39,-.02],
+        [.20,1.41,-.02],
+        [.37,1.25,-.02],
+        [.39,.98,-.02]
+    ],0xb52336,.115);
+
+    // แขนงของหลอดเลือดแดงใหญ่
+    line([[-.13,1.28,-.02],[-.15,1.57,-.02]],0xb52336,.061);
+    line([[.06,1.40,-.02],[.07,1.68,-.02]],0xb52336,.061);
+    line([[.25,1.36,-.02],[.31,1.62,-.02]],0xb52336,.061);
+
+    // หลอดเลือดแดงปอด
+    line([
+        [.12,.53,-.05],
+        [.12,.82,-.05],
+        [.02,1.02,-.05],
+        [-.34,1.02,-.05],
+        [-.72,.88,-.05]
+    ],0x397bb8,.095);
+
+    line([
+        [.02,1.02,-.05],
+        [.38,1.02,-.05],
+        [.72,.88,-.05]
+    ],0x397bb8,.095);
+
+    // หลอดเลือดดำใหญ่
+    line([
+        [-.48,.44,-.10],
+        [-.50,.78,-.10],
+        [-.49,1.20,-.10]
+    ],0x326aa2,.095);
+
+    line([
+        [.47,-.22,-.10],
+        [.50,-.55,-.10],
+        [.49,-.91,-.10]
+    ],0x326aa2,.085);
+
+    // หลอดเลือดดำปอด
+    line([[-.45,.30,-.02],[-.73,.37,-.02],[-.91,.31,-.02]],0xa94b60,.045);
+    line([[-.45,.08,-.02],[-.73,.02,-.02],[-.91,-.04,-.02]],0xa94b60,.045);
+    line([[.45,.30,-.02],[.73,.37,-.02],[.91,.31,-.02]],0xa94b60,.045);
+    line([[.45,.08,-.02],[.73,.02,-.02],[.91,-.04,-.02]],0xa94b60,.045);
+}
+
+/* =========================
+   ปอด
+========================= */
+else if(type==='lungs'){
+blob(0xe9a0ad,-.59,-.12,0,.48,.88,.37,'lung');
+blob(0xe9a0ad,.59,-.12,0,.49,.88,.37,'lung');
+blob(0xd98598,-.62,.35,.08,.38,.43,.34,'lung');
+blob(0xd98598,.62,.42,.08,.39,.38,.34,'lung');
+blob(0xd98598,.62,-.42,.08,.39,.34,.33,'lung');
+line([[0,1.35,0],[0,.95,0],[0,.58,0]],0xc79b79,.14);
+line([[0,.62,0],[-.25,.42,0],[-.43,.18,0],[-.52,-.05,0]],0xc79b79,.085);
+line([[0,.62,0],[.25,.42,0],[.43,.18,0],[.52,-.05,0]],0xc79b79,.085);
+for(let i=0;i<3;i++){
+let y=.22-i*.25;
+line([[-.36,y,.08],[-.62,y-.17,.12],[-.72,y-.34,.12]],0xc79b79,.035);
+line([[.36,y,.08],[.62,y-.17,.12],[.72,y-.34,.12]],0xc79b79,.035);
+}
+}
+
+/* =========================
+   ตับ
+========================= */
+else if(type==='liver'){
+blob(0x7d3d30,-.12,.05,0,1.05,.58,.43,'liver');
+blob(0x914c39,.58,-.12,.02,.55,.43,.39,'liver');
+line([[-.05,.52,.36],[.08,.18,.44],[.18,-.12,.4]],0x633126,.025);
+blob(0x668c58,.36,-.48,.18,.13,.27,.12);
+line([[.36,-.65,.18],[.42,-.83,.18],[.55,-.9,.18]],0x668c58,.035);
+}
+
+/* =========================
+   กระเพาะอาหาร
+========================= */
+else if(type==='stomach'){
+line([[-.42,1.38,0],[-.42,1.02,0],[-.35,.72,0]],0xd58e70,.13);
+const s=blob(color,-.08,-.02,0,.62,.86,.4,'stomach');
+s.rotation.z=-.42;
+blob(0xf0b58e,.28,-.45,.08,.38,.37,.34);
+line([[.38,-.48,.1],[.63,-.7,.1],[.9,-.72,.08]],0xd58e70,.12);
+line([[-.48,.48,.32],[-.68,.12,.34],[-.65,-.3,.3]],0xf3c19f,.025);
+}
+
+/* =========================
+   ไต
+========================= */
+else if(type==='kidney'){
+for(const x of [-.67,.67]){
+const k=blob(color,x,0,0,.48,.72,.37,'kidney');
+k.rotation.z=x<0?.18:-.18;
+blob(0xe8b39b,x+(x<0?.25:-.25),-.02,.26,.16,.25,.11);
+line([[x,-.08,.28],[x,-.42,.35],[x,-.85,.28]],0xd6a65d,.055);
+line([[x,-.03,.3],[x+(x<0?-.18:.18),.12,.32],[x+(x<0?-.35:.35),.2,.3]],0xb85d5c,.045);
+}
+}
+
+/* =========================
+   ตับอ่อน
+========================= */
+else if(type==='pancreas'){
+blob(0xdcae69,-.83,.02,0,.32,.3,.25);
+line([[-.78,.02,0],[-.48,.18,0],[-.15,.12,0],[.2,.02,0],[.58,.12,0],[.9,.3,0]],0xdcae69,.17);
+blob(0xe7bd7b,.96,.31,0,.22,.16,.17);
+for(let i=0;i<7;i++){
+const x=-.58+i*.22;
+blob(0xe9c88c,x,.1+Math.sin(i*.8)*.07,.13,.13,.105,.09);
+}
+}
+
+/* =========================
+   ม้าม
+========================= */
+else if(type==='spleen'){
+const s=blob(color,0,0,0,.55,.88,.35);
+s.rotation.z=-.32;
+line([[.25,-.2,.29],[.48,-.38,.32],[.65,-.58,.25]],0x9d5869,.045);
+blob(0xb66a78,.37,-.3,.27,.12,.2,.08);
+}
+
+/* =========================
+   ลำไส้เล็ก
+========================= */
+else if(type==='small'){
+const path=[
+[-.72,.62,0],[-.35,.78,0],[.08,.66,0],[.55,.72,0],
+[.72,.42,0],[.35,.3,0],[-.2,.42,0],[-.65,.18,0],
+[-.65,-.12,0],[-.2,-.25,0],[.35,-.12,0],[.68,-.3,0],
+[.58,-.58,0],[.1,-.68,0],[-.4,-.55,0],[-.7,-.78,0]
+];
+line(path,color,.105);
+for(let i=0;i<9;i++){
+const x=-.58+(i%5)*.28,y=.48-Math.floor(i/5)*.62;
+line([[x,y,.08],[x+.08,y-.08,.1],[x+.16,y,.08]],0xf0c39d,.018);
+}
+}
+
+/* =========================
+   ลำไส้ใหญ่
+========================= */
+else if(type==='large'){
+const p=[
+[-.78,-.82,0],[-.88,-.35,0],[-.88,.25,0],
+[-.72,.82,0],[-.25,.92,0],[.25,.92,0],
+[.72,.82,0],[.82,.28,0],[.82,-.3,0],
+[.68,-.72,0],[.35,-.92,0],[.05,-.78,0]
+];
+line(p,color,.19);
+const haustra=[
+[-.87,-.55],[-.88,-.2],[-.85,.18],[-.72,.65],
+[-.4,.91],[-.05,.94],[.32,.9],[.68,.75],
+[.82,.42],[.82,.05],[.8,-.32],[.65,-.65],[.38,-.86]
+];
+for(const [x,y] of haustra)blob(0xc98a62,x,y,.08,.14,.12,.13);
+line([[.05,-.78,0],[-.1,-1.02,0],[-.35,-1.05,0]],color,.12);
+blob(0xb8754c,-.83,-.91,.02,.14,.2,.14);
+}
+
+/* =========================
+   กระเพาะปัสสาวะ
+========================= */
+else if(type==='bladder'){
+blob(color,0,-.02,0,.68,.7,.48);
+line([[-.42,.48,0],[-.55,.8,0],[-.65,1.05,0]],0xd5a86b,.065);
+line([[.42,.48,0],[.55,.8,0],[.65,1.05,0]],0xd5a86b,.065);
+line([[0,-.58,.08],[0,-.88,.08],[0,-1.18,.08]],0xd5a86b,.09);
+ring(0,-.62,.08,.14,.035,0xb77b9f);
+}
+
+return g;
+}
+
+/* ระบบแสดงโมเดล 3D */
+class Viewer{
+constructor(id){
+this.el=document.getElementById(id);
+this.scene=new THREE.Scene();
+this.scene.background=new THREE.Color(0xeaf5ff);
+
+this.camera=new THREE.PerspectiveCamera(38,1,.1,100);
+this.camera.position.set(0,0,5);
+
+this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
+this.renderer.toneMappingExposure=1.15;
+this.el.appendChild(this.renderer.domElement);
+
+this.controls=new OrbitControls(this.camera,this.renderer.domElement);
+this.controls.enableDamping=true;
+this.controls.enablePan=false;
+this.controls.minDistance=2;
+this.controls.maxDistance=8;
+
+this.scene.add(new THREE.AmbientLight(0xffffff,1.7));
+
+const light=new THREE.DirectionalLight(0xffffff,2.7);
+light.position.set(3,5,5);
+this.scene.add(light);
+
+const fill=new THREE.DirectionalLight(0xb9e4ff,1.8);
+fill.position.set(-4,2,-3);
+this.scene.add(fill);
+
+this.model=null;
+this.resize();
+window.addEventListener('resize',()=>this.resize());
+new ResizeObserver(()=>this.resize()).observe(this.el);
+this.animate();
+}
+
+resize(){
+const w=this.el.clientWidth,h=this.el.clientHeight;
+if(!w||!h)return;
+this.camera.aspect=w/h;
+this.camera.updateProjectionMatrix();
+this.renderer.setSize(w,h);
+}
+
+setOrgan(type,color){
+if(this.model){
+this.scene.remove(this.model);
+this.model.traverse(obj=>{
+if(obj.geometry)obj.geometry.dispose();
+if(obj.material){
+if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());
+else obj.material.dispose();
+}
+});
+}
+
+this.model=organModel(type,color);
+this.scene.add(this.model);
+
+const bounds=new THREE.Box3().setFromObject(this.model);
+const center=bounds.getCenter(new THREE.Vector3());
+const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+this.model.position.sub(center);
+this.controls.target.set(0,0,0);
+
+const radius=Math.max(sphere.radius,1.2);
+const distance=Math.max(
+4.2,
+radius/Math.sin(THREE.MathUtils.degToRad(this.camera.fov/2))*1.12
+);
+
+this.camera.position.set(0,0,distance);
+this.camera.near=.1;
+this.camera.far=100;
+this.camera.updateProjectionMatrix();
+this.controls.minDistance=Math.max(1.8,radius*1.2);
+this.controls.maxDistance=Math.max(8,radius*5);
+this.controls.update();
+}
+
+animate(){
+requestAnimationFrame(()=>this.animate());
+this.controls.update();
+this.renderer.render(this.scene,this.camera);
+}
+}
+
+/* เริ่มทำงาน */
+const viewer1=new Viewer('viewer1');
+const viewer2=new Viewer('viewer2');
+
+function update(){
+const a=organs[document.getElementById('organ1').value];
+const b=organs[document.getElementById('organ2').value];
+
+document.getElementById('name1').textContent=a.name;
+document.getElementById('system1').textContent=a.system;
+document.getElementById('location1').textContent=a.location;
+document.getElementById('function1').textContent=a.function;
+
+document.getElementById('name2').textContent=b.name;
+document.getElementById('system2').textContent=b.system;
+document.getElementById('location2').textContent=b.location;
+document.getElementById('function2').textContent=b.function;
+
+document.getElementById('resultSystem1').textContent=a.system;
+document.getElementById('resultSystem2').textContent=b.system;
+document.getElementById('resultShape1').textContent=a.shape;
+document.getElementById('resultShape2').textContent=b.shape;
+document.getElementById('resultFunction1').textContent=a.function;
+document.getElementById('resultFunction2').textContent=b.function;
+
+let result='';
+if(a.name===b.name){
+result='คุณเลือกอวัยวะชนิดเดียวกัน จึงมีลักษณะและหน้าที่เหมือนกัน';
+}else{
+result=`${a.name}ทำหน้าที่${a.function} ส่วน${b.name}ทำหน้าที่${b.function}`;
+if(a.system===b.system){
+result+=` ทั้งสองเป็นอวัยวะใน${a.system}เหมือนกัน`;
+}else{
+result+=' ทั้งสองอยู่ในระบบร่างกายที่แตกต่างกัน';
+}
+}
+
+document.getElementById('similarityText').textContent=result;
+viewer1.setOrgan(a.type,a.color);
+viewer2.setOrgan(b.type,b.color);
+}
+
+document.getElementById('organ1').addEventListener('change',update);
+document.getElementById('organ2').addEventListener('change',update);
+update();
+</script>
+</body>
+</html>
